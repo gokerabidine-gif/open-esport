@@ -18,7 +18,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="Open Esport"
+config/name="OpenEsport"
 run/main_scene="res://scenes/main.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/open-esport-2025"
@@ -43,5 +43,7 @@ enabled=PackedStringArray("res://addons/ambientcg/plugin.cfg", "res://addons/fps
 import/blender/enabled=false
 
 [rendering]
+
+textures/vram_compression/import_etc2_astc=true
 
 anti_aliasing/quality/msaa_3d=1
