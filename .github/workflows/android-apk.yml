@@ -90,14 +90,29 @@ jobs:
           android/debug_keystore = "$HOME/.android/debug.keystore"
           android/debug_keystore_user = "androiddebugkey"
           android/debug_keystore_password = "android"
+
+          [filesystem]
+          import/use_multiple_threads = false
           EOF
           mkdir -p artifacts
 
-      - name: Build C# solution
+      - name: Import project assets (single-threaded)
         shell: bash
         run: |
           set -o pipefail
-          "$GODOT_BIN" --headless --editor --path "$GITHUB_WORKSPACE" --build-solutions --quit 2>&1 | tee godot-build.log
+          "$GODOT_BIN" --headless --path "$GITHUB_WORKSPACE" --import --quit 2>&1 | tee godot-import.log
+
+      - name: Build C# solution with .NET CLI
+        shell: bash
+        run: |
+          set -o pipefail
+          dotnet build "$GITHUB_WORKSPACE/open-esport.csproj" --configuration Debug --verbosity minimal 2>&1 | tee godot-build.log
+
+      - name: Initialize Godot editor after C# build
+        shell: bash
+        run: |
+          set -o pipefail
+          "$GODOT_BIN" --headless --editor --path "$GITHUB_WORKSPACE" --quit 2>&1 | tee godot-editor.log
 
       - name: Export original Android APK (ARM64)
         shell: bash
@@ -123,7 +138,9 @@ jobs:
         with:
           name: OpenEsport-Android-build-logs
           path: |
+            godot-import.log
             godot-build.log
+            godot-editor.log
             godot-export.log
           if-no-files-found: ignore
           retention-days: 14
